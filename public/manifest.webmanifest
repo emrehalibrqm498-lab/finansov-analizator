@@ -1,0 +1,17 @@
+{
+  "name": "Fina – Умен финансов анализатор",
+  "short_name": "Fina",
+  "description": "Следи приходите и разходите, прогнозира бюджета и дава съвети.",
+  "lang": "bg",
+  "start_url": "/#/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

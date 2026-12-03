@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fina · Умен финансов анализатор</title>
+  <meta name="description" content="Следи приходите и разходите, прогнозира бюджета за следващия месец и дава съвети.">
+
+  <!-- Приложение за телефон (PWA): иконка, цвят на лентата, инсталиране на началния екран -->
+  <meta name="theme-color" content="#0B1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fina">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+
+  <!-- Шрифтове: Inter за текст, Manrope за заглавия (и двата с кирилица) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- Темата се задава преди страницата да се покаже, за да няма "примигване". -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+
+  <!-- Графики: Chart.js;  QR код: jsQR;  (OCR Tesseract.js се зарежда при нужда) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+
+  <!-- ======================= НАЧАЛНА СТРАНИЦА (преди вход) ======================= -->
+  <div id="auth-screen" class="landing" hidden>
+    <header class="lp-header">
+      <div class="lp-container lp-header-row">
+        <a class="lp-brand" href="#top" aria-label="Fina"><span data-logo="44"></span><span>Fina</span></a>
+        <nav class="lp-nav" aria-label="Секции" data-i18n-aria>
+          <a href="#features" data-i18n>Функции</a>
+          <a href="#how" data-i18n>Как работи</a>
+          <a href="#security" data-i18n>Сигурност</a>
+        </nav>
+        <div class="lp-actions">
+          <div class="lang-dd" id="auth-lang"></div>
+          <button class="lp-btn ghost" type="button" data-open-auth="login" data-i18n>Вход</button>
+          <button class="lp-btn dark" type="button" data-open-auth="register" data-i18n>Регистрация</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="lp-hero lp-container">
+        <div class="lp-hero-text">
+          <p class="lp-eyebrow" data-i18n>Добре дошли във Fina</p>
+          <h1 data-i18n>Личните финанси – ясни и под контрол.</h1>
+          <p class="lp-lead" data-i18n>Уеб приложение, което записва приходите и разходите ти, изчислява колко можеш да харчиш днес и подготвя бюджет за следващия месец.</p>
+          <div class="lp-cta">
+            <button class="lp-btn dark lg" type="button" data-open-auth="register" data-i18n>Създай профил</button>
+            <button class="lp-btn outline lg" type="button" data-open-auth="demo" data-i18n>Разгледай демото</button>
+          </div>
+          <ul class="lp-points">
+            <li data-i18n>Безплатно</li><li data-i18n>Телефон и компютър</li><li data-i18n>Без реклами</li>
+          </ul>
+        </div>
+
+        <!-- Преглед на приложението (обикновен HTML, не снимка) -->
+        <div class="lp-preview-wrap reveal" aria-hidden="true">
+        <div class="lp-float f1"><span class="fl-ic" data-icon="check"></span><span><b data-i18n>Записано</b><small data-i18n>Кафе · 3,50 € · Заведения</small></span></div>
+        <div class="lp-float f2"><span class="fl-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg"/></svg><b>91</b></span><span><b data-i18n>Финансово здраве</b><small data-i18n>Отлично</small></span></div>
+        <div class="lp-preview">
+          <div class="pv-card pv-main">
+            <div class="pv-row"><span class="pv-label" data-i18n>Можеш да харчиш днес</span><span class="pv-tag" data-i18n>декември</span></div>
+            <div class="pv-big">24,60 €</div>
+            <div class="pv-bar"><i style="width:38%"></i></div>
+            <div class="pv-row pv-muted"><span data-i18n>похарчени 9,40 €</span><span data-i18n>остават 29 дни</span></div>
+          </div>
+          <div class="pv-card pv-chart">
+            <div class="pv-label" data-i18n>Разходи по месеци</div>
+            <div class="pv-bars"><i style="height:52%"></i><i style="height:64%"></i><i style="height:47%"></i><i style="height:71%"></i><i style="height:58%"></i><i class="now" style="height:44%"></i></div>
+          </div>
+          <div class="pv-card pv-list">
+            <div class="pv-tx"><span class="pv-dot" style="background:#2a9d8f"></span><span data-i18n>Лидл</span><b>−42,80 €</b></div>
+            <div class="pv-tx"><span class="pv-dot" style="background:#e76f51"></span><span data-i18n>Кафе</span><b>−3,50 €</b></div>
+            <div class="pv-tx"><span class="pv-dot" style="background:#2b9348"></span><span data-i18n>Заплата</span><b class="pos">+1850,00 €</b></div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- Числа -->
+      <section class="lp-container">
+        <div class="lp-stats reveal">
+          <div><b>15</b><span data-i18n>валути</span></div>
+          <div><b>12</b><span data-i18n>месеца прогноза напред</span></div>
+          <div><b>11</b><span data-i18n>постижения за мотивация</span></div>
+          <div><b>0</b><span data-i18n>реклами</span></div>
+        </div>
+      </section>
+
+      <!-- Функции -->
+      <section class="lp-section lp-container" id="features">
+        <div class="lp-section-head reveal">
+          <p class="lp-kicker" data-i18n>Функции</p>
+          <h2 data-i18n>Какво можеш да правиш</h2>
+          <p data-i18n>Всичко нужно за личния бюджет – на едно място.</p>
+        </div>
+        <div class="lp-grid reveal">
+          <article class="lp-card"><span class="lp-ic" data-icon="sparkles"></span><h3 data-i18n>Записване за секунди</h3><p data-i18n>С едно изречение, с глас или със снимка на касовата бележка.</p></article>
+          <article class="lp-card"><span class="lp-ic" data-icon="trend"></span><h3 data-i18n>Прогноза и бюджет</h3><p data-i18n>Регресия и сезонност предвиждат разходите за следващия месец и предлагат лимити.</p></article>
+          <article class="lp-card"><span class="lp-ic" data-icon="chat"></span><h3 data-i18n>AI асистент</h3><p data-i18n>Питаш на своя език: колко похарчих, къде да спестя, мога ли да си позволя покупка.</p></article>
+          <article class="lp-card"><span class="lp-ic" data-icon="table"></span><h3 data-i18n>Внос от Excel</h3><p data-i18n>Качваш банково извлечение – колоните, категориите и дубликатите се разпознават сами.</p></article>
+          <article class="lp-card"><span class="lp-ic" data-icon="target"></span><h3 data-i18n>Цели и симулатор</h3><p data-i18n>Виждаш кога ще стигнеш целта и как се променя срокът, ако промениш навиците си.</p></article>
+          <article class="lp-card"><span class="lp-ic" data-icon="shield"></span><h3 data-i18n>Финансово здраве</h3><p data-i18n>Оценка от 0 до 100 и конкретни съвети какво да подобриш.</p></article>
+        </div>
+      </section>
+
+      <!-- Асистентът -->
+      <section class="lp-section lp-container" id="assistant">
+        <div class="lp-split reveal">
+          <div>
+            <p class="lp-kicker" data-i18n>AI асистент</p>
+            <h2 data-i18n>Питай като приятел.</h2>
+            <p class="lp-lead" data-i18n>Кажи или напиши какво си похарчил – асистентът го записва, отговаря на въпроси и подсказва къде да спестиш.</p>
+            <ul class="lp-checks">
+              <li><span data-icon="check"></span><span data-i18n>Записва няколко разхода от едно изречение</span></li>
+              <li><span data-icon="check"></span><span data-i18n>Прави отчет и план за следващия месец</span></li>
+              <li><span data-icon="check"></span><span data-i18n>Говори с теб с избран от теб глас</span></li>
+            </ul>
+          </div>
+          <div class="lp-chat" aria-hidden="true">
+            <div class="lc-head"><span class="lc-av">E</span><span><b data-i18n>Ема</b><small data-i18n>онлайн</small></span></div>
+            <div class="lc-msg me" data-i18n>кафе 3,50 и обяд 12 вчера</div>
+            <div class="lc-msg bot"><span data-i18n>Записах 2 записа: Кафе 3,50 € и Обяд 12,00 € (Заведения).</span></div>
+            <div class="lc-msg me" data-i18n>Къде мога да спестя?</div>
+            <div class="lc-msg bot"><span data-i18n>Най-много харчиш за заведения. Ако ги намалиш с 20%, ще спестиш около 390 € на година.</span></div>
+            <div class="lc-input"><span data-i18n>Напиши или кажи…</span><i data-icon="mic"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Как работи -->
+      <section class="lp-section lp-container" id="how">
+        <div class="lp-section-head reveal">
+          <p class="lp-kicker" data-i18n>Стъпки</p>
+          <h2 data-i18n>Как работи</h2>
+          <p data-i18n>Три стъпки до подреден бюджет.</p>
+        </div>
+        <ol class="lp-steps reveal">
+          <li><span class="lp-num">1</span><h3 data-i18n>Създай профил</h3><p data-i18n>Отнема по-малко от минута.</p></li>
+          <li><span class="lp-num">2</span><h3 data-i18n>Записвай</h3><p data-i18n>Ръчно, с глас, от бележка или от Excel.</p></li>
+          <li><span class="lp-num">3</span><h3 data-i18n>Следи и планирай</h3><p data-i18n>Табло, прогноза, съвети и отчет всеки месец.</p></li>
+        </ol>
+      </section>
+
+      <!-- Сигурност -->
+      <section class="lp-section lp-container" id="security">
+        <div class="lp-security reveal">
+          <div><h2 data-i18n>Данните ти са само твои</h2><p data-i18n>Приложението не показва реклами и не споделя информация с трети страни.</p></div>
+          <ul>
+            <li><span data-icon="lock"></span><span data-i18n>Паролите се пазят с хеширане scrypt и сол</span></li>
+            <li><span data-icon="shield"></span><span data-i18n>Сесията е в защитена бисквитка (HttpOnly)</span></li>
+            <li><span data-icon="check"></span><span data-i18n>Всяка стойност се проверява на сървъра</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Въпроси -->
+      <section class="lp-section lp-container" id="faq">
+        <div class="lp-section-head reveal">
+          <p class="lp-kicker" data-i18n>Въпроси</p>
+          <h2 data-i18n>Често задавани въпроси</h2>
+        </div>
+        <div class="lp-faq reveal">
+          <details><summary data-i18n>Безплатно ли е?</summary><p data-i18n>Да. Fina е напълно безплатна и без реклами.</p></details>
+          <details><summary data-i18n>Трябва ли да инсталирам нещо?</summary><p data-i18n>Не. Работи в браузъра на телефона и компютъра. Ако искаш, можеш да я добавиш на началния екран като приложение.</p></details>
+          <details><summary data-i18n>Мога ли да внеса данни от банката си?</summary><p data-i18n>Да – свали извлечението като Excel или CSV и го качи. Колоните и категориите се разпознават автоматично.</p></details>
+          <details><summary data-i18n>Сигурни ли са данните ми?</summary><p data-i18n>Паролата се пази само като хеш, сесията е в защитена бисквитка, а всяка стойност се проверява на сървъра.</p></details>
+        </div>
+      </section>
+
+      <section class="lp-container lp-final reveal">
+        <h2 data-i18n>Започни още днес</h2>
+        <p data-i18n>Влез с демо профила и разгледай приложението с данни за цяла година.</p>
+        <div class="lp-cta center">
+          <button class="lp-btn dark lg" type="button" data-open-auth="register" data-i18n>Създай профил</button>
+          <button class="lp-btn outline lg" type="button" data-open-auth="demo" data-i18n>Разгледай демото</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="lp-container lp-footer-row">
+        <div class="lp-brand"><span data-logo="34"></span><span>Fina</span></div>
+        <p>© 2026 Fina</p>
+      </div>
+    </footer>
+
+    <!-- Прозорец за вход и регистрация -->
+    <div class="auth-modal" id="auth-modal" hidden>
+      <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button class="icon-btn auth-close" type="button" id="auth-close" aria-label="Затвори" data-i18n-aria></button>
+        <div class="auth-dialog-brand"><span data-logo="56"></span></div>
+        <h2 id="auth-title" data-i18n>Добре дошъл отново</h2>
+        <p class="muted" style="margin:6px 0 18px" data-i18n>Влез в профила си, за да продължиш.</p>
+        <div class="tabs" role="tablist" style="margin-bottom:16px">
+          <button class="tab active" data-auth-tab="login" role="tab" data-i18n>Вход</button>
+          <button class="tab" data-auth-tab="register" role="tab" data-i18n>Регистрация</button>
+        </div>
+        <form id="auth-form" class="form">
+          <label><span data-i18n>Потребителско име</span>
+            <input name="username" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="30" placeholder="напр. ivan" data-i18n-ph>
+          </label>
+          <label><span data-i18n>Парола</span>
+            <input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="поне 6 знака" data-i18n-ph>
+          </label>
+          <p id="auth-error" class="error" hidden></p>
+          <button class="btn primary block" type="submit" id="auth-submit" data-i18n>Вход</button>
+        </form>
+        <div class="hint"><span data-i18n>Демо профил с данни за 12 месеца:</span> <b>demo</b> / <b>demo1234</b>
+          <div style="margin-top:8px"><button class="btn small" id="demo-fill" type="button" data-i18n>Попълни демо данните</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= ПРИЛОЖЕНИЕ ======================= -->
+  <div id="app" class="app" hidden>
+    <!-- Странично меню – само на компютър -->
+    <nav class="sidebar" id="sidebar" aria-label="Основно меню" data-i18n-aria></nav>
+
+    <div class="main">
+      <!-- Горна лента – телефон -->
+      <header class="mtop" id="mtop"></header>
+      <!-- Горна лента – компютър -->
+      <header class="topbar" id="topbar"></header>
+
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+
+    <!-- Долна навигация – телефон -->
+    <nav class="tabbar" id="tabbar" aria-label="Навигация" data-i18n-aria></nav>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
